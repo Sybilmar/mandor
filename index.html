@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Absen Tukang/kuli</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+  <div class="max-w-5xl mx-auto bg-white p-6 rounded-xl shadow">
+    <h1 class="text-2xl font-bold mb-4">Absen tukang/kuli</h1>
+
+    <!-- Form -->
+    <form id="form" class="grid grid-cols-2 gap-4 mb-6">
+      <input type="date" id="tanggal" class="border p-2 rounded" required>
+      <input type="text" id="nama" placeholder="Nama Tukang" class="border p-2 rounded" required>
+      <input type="text" id="tempat" placeholder="Tempat Ditugaskan" class="border p-2 rounded" required>
+
+      <select id="kehadiran" class="border p-2 rounded">
+        <option>Hadir</option>
+        <option>Tidak Hadir</option>
+      </select>
+
+      <input type="text" id="progres" placeholder="Keterangan" class="border p-2 rounded">
+
+      <button class="col-span-2 bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
+        Simpan Data
+      </button>
+    </form>
+
+    <!-- Tabel -->
+    <table class="w-full border">
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="border p-2">Tanggal</th>
+          <th class="border p-2">Nama</th>
+          <th class="border p-2">Tempat</th>
+          <th class="border p-2">Kehadiran</th>
+          <th class="border p-2">Progres</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbw0qisunIItvMk9AI-Eh6Uwz5H9KRfvUc0cTPc-ol4Wfo4QKvlk7qq6FeF3wcGPV-XUSw/exec";
+
+async function loadData() {
+  const res = await fetch(API_URL);
+  const data = await res.json();
+
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  data.forEach(item => {
+    tbody.innerHTML += `
+      <tr class="text-center">
+        <td class="border p-2">${item.Tanggal}</td>
+        <td class="border p-2">${item["Nama Tukang"]}</td>
+        <td class="border p-2">${item["Tempat Kerja"]}</td>
+        <td class="border p-2">${item.Kehadiran}</td>
+        <td class="border p-2">${item.Progres}</td>
+      </tr>
+    `;
+  });
+}
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const data = {
+    Tanggal: tanggal.value,
+    "Nama Tukang": nama.value,
+    "Tempat Kerja": tempat.value,
+    Kehadiran: kehadiran.value,
+    Progres: progres.value
+  };
+
+  await fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify(data)
+  });
+
+  e.target.reset();
+  loadData();
+});
+
+loadData();
+</script>
+
+</body>
+</html>
